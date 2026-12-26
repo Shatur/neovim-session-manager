@@ -187,30 +187,28 @@ end
 ---@param path table
 ---@return string
 function utils.shorten_path(path)
-  -- Replace home prefix with ~
-  if path.filename:sub(1, #vim.env.HOME) == vim.env.HOME then
-    path.filename = '~' .. path.filename:sub(#vim.env.HOME + 1)
-  end
+  local filename = vim.fn.fnamemodify(path.filename, ':~')
 
-  if config.max_path_length > 0 and #path.filename > config.max_path_length then
+  if config.max_path_length > 0 and #filename > config.max_path_length then
+    local display_path = Path:new(filename)
     -- Index to exclude from shortening, -1 means last
     local excludes = { -1 }
 
     -- Gradually increase the tailing excludes
-    local shortened = path.filename
-    local next_shortened = path:shorten(1, excludes)
+    local shortened = filename
+    local next_shortened = display_path:shorten(1, excludes)
     while #next_shortened < config.max_path_length do
       shortened = next_shortened
 
       -- Try new shortened path with more excludes
       excludes[#excludes + 1] = excludes[#excludes] - 1
-      next_shortened = path:shorten(1, excludes)
+      next_shortened = display_path:shorten(1, excludes)
     end
 
     return shortened
   end
 
-  return path.filename
+  return filename
 end
 
 return utils
